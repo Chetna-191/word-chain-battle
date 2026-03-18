@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Word Chain Battle</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div class="intro-screen" id="intro-screen">
+  <div class="intro-box">
+    <div class="intro-logo">WORD CHAIN BATTLE</div>
+    <div class="intro-sub">// PLAYER VS AI — BEST OF 3 ROUNDS //</div>
+    <div class="how-title">HOW TO WIN</div>
+    <div class="rules-grid">
+      <div class="rule-item">
+        <div class="rule-icon">🔥</div>
+        <div class="rule-text">
+          <strong>POWER WORD — Instant Round Win!</strong>
+          <span>Type any word with 8+ letters → instant round win! Try: "strength", "absolute", "climbing"</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🏆</div>
+        <div class="rule-text">
+          <strong>Round Limit — Longest Word Wins</strong>
+          <span>Each round lasts 10 words. Whoever played the longest word wins the round!</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">⚔️</div>
+        <div class="rule-text">
+          <strong>Best of 3 Rounds</strong>
+          <span>First to win 3 rounds wins the match! Each word must start with the last letter of the previous word.</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">⏱️</div>
+        <div class="rule-text">
+          <strong>Timer Per Turn</strong>
+          <span>Easy = 30s · Medium = 20s · Hard = 12s. Run out → you lose the round!</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🧠</div>
+        <div class="rule-text">
+          <strong>AI Uses Real Search Algorithms</strong>
+          <span>BFS → A* → Hill Climbing rotating every turn. Watch the AI think live!</span>
+        </div>
+      </div>
+    </div>
+    <div class="example-chain">
+      <div class="ex-label">EXAMPLE — 8+ LETTER POWER WORD = INSTANT WIN</div>
+      <div class="ex-words">
+        <span class="ex-w p">EAR<span class="el">N</span></span>
+        <span class="ex-arrow">→</span>
+        <span class="ex-w a">NIGH<span class="el">T</span></span>
+        <span class="ex-arrow">→</span>
+        <span class="ex-w power">STRENGTH 🔥</span>
+        <span class="ex-arrow">→</span>
+        <span class="ex-w win">WIN!</span>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startGame()">START BATTLE →</button>
+  </div>
+</div>
+
+<div class="game-screen" id="game-screen" style="display:none">
+  <div class="hdr">
+    <div class="hdr-eyebrow">// BEST OF 3 ROUNDS · AI ALGORITHM SHOWDOWN //</div>
+    <h1>WORD CHAIN BATTLE</h1>
+    <div class="hdr-sub">8+ LETTER WORD = INSTANT ROUND WIN 🔥</div>
+    <button class="help-link" onclick="showInstructions()">? HOW TO PLAY</button>
+  </div>
+
+  <div class="scores">
+    <div class="s-card player active" id="p-card">
+      <div class="s-lbl">YOU</div>
+      <div class="s-name">PLAYER</div>
+      <div class="s-num" id="p-score">0</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="s-card ai-s" id="a-card">
+      <div class="s-lbl">OPPONENT</div>
+      <div class="s-name">AI BOT</div>
+      <div class="s-num" id="a-score">0</div>
+    </div>
+  </div>
+
+  <div class="round-block">
+    <div class="round-head">
+      <span class="ctrl-title">ROUND PROGRESS</span>
+      <span class="round-progress" id="round-progress">10 words left</span>
+    </div>
+    <div class="round-bar"><div class="round-bar-fill" id="round-bar-fill"></div></div>
+    <div class="round-hint">🔥 Type a <strong>8+ letter word</strong> for instant round win!</div>
+  </div>
+
+  <div class="diff-block">
+    <div class="ctrl-title">DIFFICULTY</div>
+    <div class="btn-group">
+      <button class="tog-btn easy d-active" onclick="setDiff('easy',this)">EASY</button>
+      <button class="tog-btn medium" onclick="setDiff('medium',this)">MEDIUM</button>
+      <button class="tog-btn hard" onclick="setDiff('hard',this)">HARD</button>
+    </div>
+  </div>
+
+  <div class="turn-banner yours" id="turn-banner">
+    <span class="dot"></span>YOUR TURN — TYPE A WORD
+  </div>
+
+  <div class="timer-wrap"><div class="timer-fill" id="timer-fill"></div></div>
+
+  <div class="letter-row">
+    <div class="letter-hint">WORD MUST<br>START WITH</div>
+    <div class="letter-big" id="letter-big">?</div>
+    <div class="chain-meta">
+      <div class="chain-count" id="chain-count">0</div>
+      <div class="chain-meta-lbl">WORDS PLAYED</div>
+    </div>
+  </div>
+
+  <div class="chain-wrap">
+    <div class="chain-head">
+      <div class="chain-lbl">WORD CHAIN</div>
+      <button class="new-game-btn" onclick="newGame()">[ NEW GAME ]</button>
+    </div>
+    <div class="chain-words" id="chain-words">
+      <span class="c-empty">Type any word to ignite the chain...</span>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input class="word-in" id="word-in" type="text"
+      placeholder="TYPE HERE..." maxlength="20" autocomplete="off"
+      onkeydown="if(event.key==='Enter')submitWord()"/>
+    <button class="go-btn" id="go-btn" onclick="submitWord()">GO →</button>
+  </div>
+  <div class="feedback info" id="feedback">Type any word to begin!</div>
+
+  <div class="ai-panel">
+    <div class="ai-panel-hdr">
+      <div class="ai-panel-title">AI BRAIN — LIVE SEARCH</div>
+      <div class="ai-algo-info" id="ai-algo-info">ALGORITHM ACTIVE</div>
+    </div>
+    <div class="ai-status" id="ai-status">Waiting for your move...<span class="cursor"></span></div>
+    <div class="explored-grid" id="explored-grid"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-v" id="st-moves">0</div><div class="stat-l">TOTAL MOVES</div></div>
+    <div class="stat"><div class="stat-v" id="st-longest">—</div><div class="stat-l">LONGEST WORD</div></div>
+    <div class="stat"><div class="stat-v" id="st-explored">0</div><div class="stat-l">AI EXPLORED</div></div>
+  </div>
+
+  <div class="game-over" id="game-over">
+    <div class="go-title" id="go-title">ROUND WIN!</div>
+    <div class="go-msg" id="go-msg"></div>
+    <button class="play-again" id="play-again" onclick="newGame()">NEXT ROUND →</button>
+  </div>
+</div>
+
+<div class="confetti-container" id="confetti"></div>
+<script src="script.js"></script>
+</body>
+</html>
